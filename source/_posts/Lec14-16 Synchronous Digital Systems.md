@@ -4,7 +4,7 @@ date: 2024-09-14 20:00:11
 categories:
   - CS61C
 tags:
-  - Synchronous_Digital
+  - Synchronous-Digital
 toc: false
 mathjax: true
 ---

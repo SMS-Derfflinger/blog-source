@@ -5,7 +5,7 @@ categories:
   - CS61C
 tags:
   - System
-  - Virtual_Memory
+  - Virtual-Memory
   - TLB
 toc: false
 mathjax: true

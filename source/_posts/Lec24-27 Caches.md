@@ -5,7 +5,7 @@ categories:
   - CS61C
 tags:
   - Arch
-  - Cache_Mapping
+  - Cache-Mapping
 toc: false
 mathjax: true
 ---
