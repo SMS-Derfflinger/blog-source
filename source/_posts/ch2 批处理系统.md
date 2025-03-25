@@ -4,7 +4,9 @@ date: 2025-02-13 16:18:09
 categories:
   - rCore
 tags:
-  - 批处理系统
+  - OS
+  - Rust
+  - RISC-V
   - System
 toc: false
 mathjax: true

@@ -4,7 +4,9 @@ date: 2025-01-27 23:34:09
 categories:
   - rCore
 tags:
-  - libOS
+  - OS
+  - Rust
+  - RISC-V
   - System
 toc: false
 mathjax: true
