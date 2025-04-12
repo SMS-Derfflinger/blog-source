@@ -13,6 +13,12 @@ mathjax: true
 ---
 # ch2 批处理系统
 
+本文是参加[2025春夏季开源操作系统训练营](https://opencamp.cn/os2edu/camp/2025spring)时对第二阶段文档第2章做的笔记。
+
+文档：https://learningos.cn/rCore-Camp-Guide-2025S
+
+完整版文档：https://rcore-os.cn/rCore-Tutorial-Book-v3
+
 ## 引言
 
 本章在前一章的基础上，将多个程序打包到一起输入计算机，支持多个程序的自动加载和运行，对可支持运行一批应用程序的执行环境有一个全面和深入的理解。

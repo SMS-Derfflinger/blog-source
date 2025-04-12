@@ -13,6 +13,12 @@ mathjax: true
 ---
 # ch1 libOS
 
+本文是参加[2025春夏季开源操作系统训练营](https://opencamp.cn/os2edu/camp/2025spring)时对第二阶段文档第1章做的笔记。
+
+文档：https://learningos.cn/rCore-Camp-Guide-2025S
+
+完整版文档：https://rcore-os.cn/rCore-Tutorial-Book-v3
+
 ## 引言
 
 本章主要是讲解如何设计和实现建立在裸机上的执行环境，并让应用程序能够在这样的执行环境中运行。

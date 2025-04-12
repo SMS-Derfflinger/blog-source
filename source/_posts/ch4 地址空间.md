@@ -14,6 +14,12 @@ mathjax: true
 ---
 # ch4 地址空间
 
+本文是参加[2025春夏季开源操作系统训练营](https://opencamp.cn/os2edu/camp/2025spring)时对第二阶段文档第4章做的笔记。
+
+文档：https://learningos.cn/rCore-Camp-Guide-2025S
+
+完整版文档：https://rcore-os.cn/rCore-Tutorial-Book-v3
+
 ## 引言
 
 本章将进一步实现虚拟内存机制，主要是为了隔离性。
@@ -27,7 +33,7 @@ Rust的标准库中有许多堆数据结构，主要是基于智能指针实现�
 要在操作系统中实现上述的功能，需要利用 `alloc` 库定义的接口来实现基本的动态内存分配器。实现类似C语言中的 `malloc` 和 `free` 接口，然后根据 `alloc` 留好的接口提供全局动态内存分配器。
 
 ## 地址空间
-[Lec28-31 Virtual Memory, IO#Virtual Memory](http://localhost:4000/2024/10/03/Lec28-31%20Virtual%20Memory,%20IO/#VirtualMemory), 和OSTEP的13-16章
+[Lec28-31 Virtual Memory, IO#Virtual Memory](http://derfflinger.top/2024/10/03/Lec28-31%20Virtual%20Memory,%20IO/#VirtualMemory), 和OSTEP的13-16章
 
 ## SV39多级页表的硬件机制
 

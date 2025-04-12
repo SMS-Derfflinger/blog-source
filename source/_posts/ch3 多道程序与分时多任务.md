@@ -13,6 +13,12 @@ mathjax: true
 ---
 # ch3 多道程序与分时多任务
 
+本文是参加[2025春夏季开源操作系统训练营](https://opencamp.cn/os2edu/camp/2025spring)时对第二阶段文档第3章做的笔记。
+
+文档：https://learningos.cn/rCore-Camp-Guide-2025S
+
+完整版文档：https://rcore-os.cn/rCore-Tutorial-Book-v3
+
 ## 引言
 
 感觉前两章的blog和官方文档重合的有点多，从现在开始将主要补充学习时遇到的知识点和对官方文档的补充。
