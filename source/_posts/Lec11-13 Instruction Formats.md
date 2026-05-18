@@ -11,63 +11,37 @@ mathjax: true
 ---
 # intro
 
-* 电线 -> 二进制编码
-
-![format](img/CS61C/asserts/image-8.png)
+指令在硬件中以二进制编码形式存在，不同类型的指令有不同的位段划分方式。
 
 # R-Format
 
-* 用于逻辑或算数的寄存器到寄存器的指令
-* 格式：
-![R](img/CS61C/asserts/image-9.png)
-    * R-format的opcode都为0110011（6位到0位）
-    * funct7+funct3决定运行哪种指令（例如add）
-
-![all R](img/CS61C/asserts/image-10.png)
+* 用于逻辑或算数的寄存器到寄存器的指令。32 位指令划分为：funct7（7 位）| rs2（5 位）| rs1（5 位）| funct3（3 位）| rd（5 位）| opcode（7 位）。opcode 为 0110011，funct7 和 funct3 一起决定具体运算（例如 add 对应 funct7=0000000, funct3=000）。
 
 # I-Format
 
-* 与寄存器和立即数有关的指令和load
-![I](img/CS61C/asserts/image-11.png)
-
-![all I](img/CS61C/asserts/image-12.png)
+* 与寄存器和立即数有关的运算指令，格式为：imm[11:0]（12 位）| rs1（5 位）| funct3（3 位）| rd（5 位）| opcode（7 位）。12 位立即数在使用时符号扩展到 32 位。
 
 ## Load
 
-* 与I类指令格式相同，opcode不同
-![Load](img/CS61C/asserts/image-13.png)
+* Load 指令与 I 类格式相同（也是立即数 + rs1 → rd），仅 opcode 不同。例如 `lw rd, offset(rs1)` 中 offset 为 12 位立即数。
 
 # S-format
 
-* 只有store指令
-![S](img/CS61C/asserts/image-14.png)
-![S](img/CS61C/asserts/image-15.png)
+* 只有 store 指令。格式为：imm[11:5]（7 位）| rs2（5 位）| rs1（5 位）| funct3（3 位）| imm[4:0]（5 位）| opcode（7 位）。立即数被拆成两段以适应 R 类指令的寄存器字段位置。
 
 # B-format
 
-* 分支指令
-* E.g., beq x1, x2, Label
-* branch offset by 2 bytes，PC = PC + immediate * 4
-* 立即数不必保存最低有效位，因为PC按字节对的倍数增加，立即数最低位始终为0
-
-![B](img/CS61C/asserts/image-16.png)
-![B](img/CS61C/asserts/image-17.png)
+* 分支指令格式类似于 S 类，但立即数编码不同：imm[12|10:5]（7 位）| rs2（5 位）| rs1（5 位）| funct3（3 位）| imm[4:1|11]（5 位）| opcode（7 位）。分支偏移按 2 字节对齐，立即数最低位始终为 0，实际偏移 = imm × 2。
 
 # U-format Long immediates
 
-* 在跳转位置在正负1024条指令之外时，单条分支指令做不到
-* lui：将一个立即数的高20位加载进寄存器
-![alt text](img/CS61C/asserts/image-20.png)
-![lui](img/CS61C/asserts/image-18.png)
-![louis](img/CS61C/asserts/image-19.png)
-* addi是按符号位扩展的，与lui搭配有时会出错；实际使用时使用li就行
+* 在跳转位置超过 ±1024 条指令范围时，单条分支指令不够用，需要 lui（Load Upper Immediate）将 20 位立即数放入目标寄存器的高 20 位。格式：imm[31:12]（20 位）| rd（5 位）| opcode（7 位）。lui 配合 addi 可实现 32 位任意立即数加载。
+* 注意 addi 按符号位扩展，与 lui 搭配时可能出错；实际编码时直接使用 `li` 伪指令即可，汇编器会自动处理。
 
 # J-format
 
-* 跳转，只有jal，j伪指令也使用jal
-* jalr伪指令使用了I-format
-
-![J](img/CS61C/asserts/image-21.png)
+* J-format 专用于 jal（跳转并链接），j 伪指令也使用 jal 实现。格式：imm[20|10:1|11|19:12]（20 位）| rd（5 位）| opcode（7 位）。20 位立即数按 2 字节对齐，跳转范围为 ±1MB。
+* jalr 伪指令使用 I-format，通过 ALU 计算 rs1 + imm 得到跳转目标地址。
 
 # 解释器与编译器
 
@@ -81,14 +55,10 @@ mathjax: true
 
 # compiler
 
-![level](img/CS61C/asserts/image-22.png)
-
-* 编译器将.c文件编译为.s汇编文件，可能包含伪指令
+* 编译器将 .c 文件编译为 .s 汇编文件，其中可能包含伪指令
+* 编译器的工作流程：高级语言 → 汇编 → 目标文件 → 可执行文件
 
 # assembler
 
-* 汇编器将伪指令替换为指令，将.s文件生成为.o目标文件
-
-![assembler](img/CS61C/asserts/image-24.png)
-替换伪指令：
-![替换伪指令](img/CS61C/asserts/image-25.png)
+* 汇编器负责将伪指令替换为真实指令，并将 .s 文件生成为 .o 目标文件
+* 伪指令替换举例：`mv rd, rs` → `addi rd, rs, 0`；`li rd, 13` → `addi rd, x0, 13`

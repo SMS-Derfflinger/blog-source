@@ -11,8 +11,7 @@ mathjax: true
 ---
 # RISC-V introduction
 
-* 计算机系统抽象层：
-![alt text](img/CS61C/asserts/image.png)
+计算机系统由多个抽象层构成，从上层的高级语言到中间层的汇编/机器语言，再到下层的硬件逻辑和物理电路，每一层都隐藏了下层实现细节。
 
 # Register
 
@@ -49,14 +48,10 @@ RISC-V中有32个寄存器（x0-x31），每个都是32位宽
 
 # Storing in Memory
 
-内存中的存储遵守**小端约定**：数据的最低有效字节（Least Significant Byte，LSB）被存储在内存的最低地址处，而最高有效字节（Most Significant Byte，MSB）则存储在内存的最高地址处。
-![小端约定](img/CS61C/asserts/image-1.png)
-例：要存储一个16位整数 0x1234：
-* 在小端约定中，内存的存储方式是：0x34（低地址） 0x12（高地址）。
-* 在大端约定中，内存的存储方式是：0x12（低地址） 0x34（高地址）。
+内存中的存储遵守**小端约定**：数据的最低有效字节（Least Significant Byte，LSB）被存储在内存的最低地址处，而最高有效字节（Most Significant Byte，MSB）则存储在内存的最高地址处。以 16 位整数 0x1234 为例，在小端约定中低地址存储 0x34、高地址存储 0x12，大端约定则相反。
 
-* Memory Hierarchy
-![内存层次](img/CS61C/asserts/image-2.png)
+* Memory Hierarchy：
+  内存层次从寄存器、缓存、主存到磁盘，越往上速度越快、容量越小、成本越高。缓存的设计正是为了弥合 CPU 与主存之间的速度差距。
 
 # Data transfer instruction
 
@@ -80,9 +75,9 @@ RISC-V中除了lw、sw（字操作）之外，还提供lb、sb（字节操作）
 
 # Computer Decision Making
 
-* if-statement instruction is beq reg1, reg2, L1
-means: 如果相等则跳转
-* bne reg1, reg2, L1 means:如果不相等则跳转
+* 汇编语言中没有 if/else 语句，条件判断通过分支指令实现：
+* beq reg1, reg2, L1：如果相等则跳转
+* bne reg1, reg2, L1：如果不相等则跳转
 * branch if less than: blt
 * branch if greater than or equal: bge
 * unsigned版本：bltu, bgeu
@@ -90,16 +85,14 @@ means: 如果相等则跳转
 
 # Logical instructions
 
-![Logical instructions](img/CS61C/asserts/image-3.png)
-
-* 逻辑左移：sll，立即数：slli
-slli x11,x12,2 #x11=x12<<2
+RISC-V 提供基本的按位逻辑运算指令，包括 and、or、xor 以及对应的立即数版本 andi、ori、xori。此外还有移位指令：
+* 逻辑左移：sll，立即数：slli。例如 `slli x11,x12,2` 表示 `x11 = x12 << 2`
 * 逻辑右移与逻辑左移同理
-* 运算移位：只有右移，最高位用符号位填充，sra，srai
+* 算术右移：`sra`/`srai`，最高位用符号位填充
 
 # Assembler to Machine Code
 
-![link](img/CS61C/asserts/image-4.png)
+C 代码经过编译器生成汇编文件（.s），再经汇编器转换为目标文件（.o），最后通过链接器生成可执行文件。在这个过程中：
 
 * 为寄存器起别名
 * 伪指令：
@@ -165,12 +158,26 @@ jr ra # jump back to calling routine
 
 * 保存寄存器：s0-s11，被调用者在使用后要恢复原来的值
 * 临时寄存器：t0-t6，其中的值不必恢复
-* Symbolic Register Names
-![Symbolic](img/CS61C/asserts/image-5.png)
+* 完整的寄存器别名如下：
+
+| 寄存器 | ABI 名称 | 用途 |
+|--------|----------|------|
+| x0 | zero | 恒为 0 |
+| x1 | ra | 返回地址 |
+| x2 | sp | 栈指针 |
+| x3 | gp | 全局指针 |
+| x4 | tp | 线程指针 |
+| x5-x7 | t0-t2 | 临时寄存器（调用者保存） |
+| x8 | s0/fp | 保存寄存器/帧指针 |
+| x9 | s1 | 保存寄存器 |
+| x10-x17 | a0-a7 | 函数参数/返回值 |
+| x18-x27 | s2-s11 | 保存寄存器 |
+| x28-x31 | t3-t6 | 临时寄存器（调用者保存） |
 
 # Memory Allocation
 
-* 使用栈：
+* 使用栈来保存返回地址和临时变量：
+
 例：
 ```C
 int sumSquare(int x, int y) {
@@ -190,12 +197,17 @@ lw ra, 4(sp) # get ret addr
 addi sp,sp,8 # restore stack
 jr ra
 ```
-![C](img/CS61C/asserts/image-6.png)
+栈在 C 程序内存布局中位于最高地址，向下增长；堆从低地址向上增长；中间是静态数据和代码段。
 
 # In conclusion
 
-目前为止的所有指令：
-![instruction](img/CS61C/asserts/image-7.png)
+目前为止的所有指令总结如下表所示：
 
-汇编语言模块到此结束，下一个模块将是机器语言
-![assembly](img/CS61C/asserts/image.png)
+| 类别 | 指令 | 示例 | 说明 |
+|------|------|------|------|
+| 算术 | add, sub | `add x1, x2, x3` | 寄存器运算 |
+| 立即数 | addi | `addi x1, x2, 10` | 含立即数运算 |
+| 访存 | lw, sw | `lw x10, 12(x15)` | 字加载/存储 |
+| 分支 | beq, bne | `beq x1, x2, L1` | 条件跳转 |
+| 跳转 | jal, jalr | `jal ra, func` | 函数调用/返回 |
+| 逻辑 | and, or, sll | `slli x11, x12, 2` | 位运算与移位 |

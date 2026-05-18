@@ -10,82 +10,68 @@ mathjax: true
 ---
 # Data Multiplexors
 
-* 控制数据的输入，多路复用![alt text](img/CS61C/asserts/image-33.png)
-* n = 1的情况下，$c = \overline{s}a + sb$
+* 多路复用器（MUX）根据选择信号从多个输入中选一路输出。单比特选择线（n=1）下，输出为 $c = \overline{s}a + sb$。在数据通路中广泛用于选择数据来源。
 
 # ALU
 
-* 通过输入多路复用器和加法器减法器构成![alt text](img/CS61C/asserts/image-34.png)![alt text](img/CS61C/asserts/image-35.png)
+* ALU 由输入多路复用器配合加法器和减法器构成。通过控制信号选择运算类型（加法或减法），复用同一套加法器硬件。减法通过将减数取反加一后送入加法器实现。
 
 # Adder
 
-* 多位的异或操作检查1的个数，1的个数为奇数时为真，1的个数为偶数时为假![alt text](img/CS61C/asserts/image-36.png)![alt text](img/CS61C/asserts/image-37.png)
-
-* 多位加法器由级联多个一位加法器构成
-* $c_n$为1时，发生溢出![alt text](img/CS61C/asserts/image-38.png)
-
-* 补码的情况下,看最高位的1位加法器![alt text](img/CS61C/asserts/image-39.png)
-    * overflow = $c_n XOR c_{n-1}$
+* 多位加法器由级联多个 1 位全加器构成。1 位全加器输入 a、b 和进位 c_in，输出 sum 和 c_out。sum 由三个输入的异或实现，c_out 由多数函数（任意两个输入为 1 则进位）实现。
+* 补码溢出检测：最高位的进位 $c_n$ XOR 次高位的进位 $c_{n-1}$。当两者不同时表示溢出。
 
 # Subtractor
 
-* a - b = a + (-b), 将b转为-b(取反并加1), 然后使用加法器
+* a - b = a + (-b)，将 b 取反并加 1 后使用相同加法器。
 
 # Building processor
 
-* 处理器本质上是一个复杂的状态机，由数据通路和控制单元组成，在每个时钟周期中更新状态
-* 指令执行分为多个阶段，每个阶段设置一个逻辑块
-    * 取指令
-    * 解码
-    * 执行
-    * 访问内存
-    * 写回寄存器
-    * 多个阶段是在同一个时钟周期内发生的
-* 每条指令在执行过程中都会读取和更新寄存器、内存、程序计数器的状态
+* 处理器本质上是一个复杂的状态机，由数据通路和控制单元组成，在每个时钟周期中更新状态。
+* 指令执行分为多个阶段，每个阶段对应一个逻辑块：
+    * 取指令（IF）
+    * 解码（ID）
+    * 执行（EX）
+    * 访问内存（MEM）
+    * 写回寄存器（WB）
+    * 多个阶段在同一个时钟周期内发生
+* 每条指令在执行过程中都会读取和更新寄存器、内存、程序计数器的状态。
 
 # R-type add instruction
 
-![alt text](img/CS61C/asserts/image-40.png)
-* 执行过程：![alt text](img/CS61C/asserts/image-41.png)
+* 执行过程：PC 提供指令地址 → 指令存储器取出指令 → 寄存器堆读出 rs1 和 rs2 → ALU 执行运算 → 结果写回 rd。数据通路包含 PC、指令存储器、寄存器堆、ALU、数据存储器，以及连接各部件的数据选择器。
 
 # R-type sub instruction
 
-* 与add指令非常相似
-* 通过查看第30位的值决定是add还是sub，决定运算器执行何种运算
-* 其余的R类指令都可以复用add指令的设计
+* 与 add 指令复用同一数据通路，仅通过 funct7 的第 30 位区分是 add 还是 sub，控制 ALU 执行相应运算。其余 R 类指令均可复用此设计。
 
 # immediate
 
-* 可以直接造一个新的，但是最好还是复用现在有的(废话)
-* 在R类指令数据通路的基础上使用一个输入多路复用器，决定连接到imm还是rs2![alt text](img/CS61C/asserts/image-42.png)
-* 立即数有12位，需要扩展到32位![alt text](img/CS61C/asserts/image-43.png)
+* 在 R 类数据通路基础上增加一个输入多路复用器，决定 ALU 的第二个操作数是寄存器 rs2 还是立即数。立即数从指令的低 12 位提取后需按符号扩展到 32 位。
 
   
-# 加入lw
+# 加入 lw
 
-* 不为load指令设计新的数据通路，复用之前的数据通路，在最后再加入数据选择器![](img/CS61C/asserts/IMG_0642.png)
+* 不为 load 指令设计新通路，在现有数据通路末尾增加数据选择器，从 ALU 结果和内存读取结果中选择写回寄存器的值。
 
-# 加入sw
+# 加入 sw
 
-* 加入数据选择器![](img/CS61C/asserts/IMG_0643.png)![](img/CS61C/asserts/IMG_0644.png)
-* 目前的立即数生成器只是扩展到32位，需要更改。I类指令和R类指令的立即数位置不一样，需要加数据选择器![](img/CS61C/asserts/IMG_0645.png)
+* 在数据通路中增加存储数据路径，将 rs2 的值连接到数据存储器的写数据端口。同时，立即数生成器需支持不同指令格式（I 类和 S 类的立即数位段位置不同），通过数据选择器切换。
 
 # 分支指令  
 
-* 需要执行分支计算，评估和新地址的计算，只需要改变PC的值![](img/CS61C/asserts/IMG_0646.png)
-* 分支计算器只输出是否等于和是否小于，通过逻辑运算得到其他结果
+* 分支指令需要计算目标地址（PC + 偏移）并评估分支条件。条件计算器输出是否等于和是否小于，通过逻辑组合得到其他条件结果。分支结果决定 PC 的下一值是 PC+4 还是分支目标。
 
 # jalr  
 
-* 与I类指令共用相同的立即数格式![](img/CS61C/asserts/IMG_0647.png)
+* jalr 与 I 类指令共用相同的立即数格式，通过 ALU 计算 rs1 + imm 作为跳转目标地址。其数据通路中多路复用器选择立即数而非 rs2 送入 ALU。
 
 # CSR(控制和状态寄存器)
 
-* csr：控制和状态寄存器，不包括在基本isa中，但是isa一般都会实现csr![](img/CS61C/asserts/IMG_0649.png)
-* csr类指令![](img/CS61C/asserts/IMG_0648.png)![](img/CS61C/asserts/IMG_0650.png)![](img/CS61C/asserts/IMG_0651.png)
-* system类指令：主要向操作系统提供服务![](img/CS61C/asserts/IMG_0652.png)
-* add指令的时序![](img/CS61C/asserts/IMG_0653.png)![](img/CS61C/asserts/IMG_0654.png)![](img/CS61C/asserts/IMG_0655.png)
-* 控制单元用于数据通路的控制逻辑![](img/CS61C/asserts/IMG_0656.png)
-* 控制单元可以使用只读存储器或者一堆逻辑门实现
-* 只读存储器：实际上作为一个真值表，很受欢迎，简单，容易扩展，有冗余  ![](img/CS61C/asserts/IMG_0657.png)![](img/CS61C/asserts/IMG_0658.png)
-* 一堆逻辑门：更加紧凑，高效![](img/CS61C/asserts/IMG_0659.png)![](img/CS61C/asserts/IMG_0660.png)
+* CSR 不属于基本 ISA 但一般都会实现。CSR 类指令用于读写控制和状态寄存器（如异常地址、中断使能位等），其数据通路从 CSR 寄存器堆读取值送入 ALU 或写回。
+* System 类指令主要向操作系统提供服务（如系统调用、中断返回等），通过 CSR 寄存器堆进行特权级别切换。
+
+# 控制单元
+
+* 控制单元负责产生数据通路中所有多路复用器的选择信号、ALU 控制信号、寄存器写使能、内存读写使能等。可根据指令的 opcode 和 funct 字段生成对应的控制字。
+* 实现方式有两种：使用只读存储器（ROM）作为真值表（简单、易扩展，但有冗余）；或使用组合逻辑门实现（更紧凑、高效）。
