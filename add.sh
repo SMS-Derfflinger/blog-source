@@ -1,1 +1,0 @@
-hexo new xxx
