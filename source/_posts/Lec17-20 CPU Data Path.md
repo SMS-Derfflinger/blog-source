@@ -3,8 +3,6 @@ title: Lec17-20 CPU Data Path
 date: 2024-09-20 20:21:12
 categories:
   - CS61C
-tags:
-  - Arch
 toc: false
 mathjax: true
 ---

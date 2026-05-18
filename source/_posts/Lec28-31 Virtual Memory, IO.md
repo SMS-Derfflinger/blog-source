@@ -3,10 +3,6 @@ title: Lec28-31 Virtual Memory, IO
 date: 2024-10-03 15:20:00
 categories:
   - CS61C
-tags:
-  - System
-  - Virtual-Memory
-  - TLB
 toc: false
 mathjax: true
 ---

@@ -3,9 +3,6 @@ title: Lec24-27 Caches
 date: 2024-10-03 15:17:22
 categories:
   - CS61C
-tags:
-  - Arch
-  - Cache-Mapping
 toc: false
 mathjax: true
 ---

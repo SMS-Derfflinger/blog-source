@@ -5,8 +5,6 @@ categories:
   - OSTEP
 tags:
   - OS
-  - System
-  - Process-Schedule
 toc: false
 mathjax: true
 ---

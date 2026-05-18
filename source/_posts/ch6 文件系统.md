@@ -6,8 +6,7 @@ categories:
 tags:
   - OS
   - Rust
-  - System
-  - File-system
+  - FS
 toc: false
 mathjax: true
 ---

@@ -3,10 +3,6 @@ title: Lec21-23 Pipelining
 date: 2024-09-24 16:25:12
 categories:
   - CS61C
-tags:
-  - Arch
-  - Pipeline
-  - Hazard
 toc: false
 mathjax: true
 ---

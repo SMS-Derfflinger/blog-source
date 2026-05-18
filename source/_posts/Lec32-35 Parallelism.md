@@ -3,10 +3,6 @@ title: Lec32-35 Parallelism
 date: 2024-10-06 15:38:01
 categories:
   - CS61C
-tags:
-  - Arch
-  - Parallelism
-  - OpenMP
 toc: false
 mathjax: true
 ---

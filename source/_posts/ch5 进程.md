@@ -7,8 +7,6 @@ tags:
   - OS
   - Rust
   - RISC-V
-  - System
-  - Process
 toc: false
 mathjax: true
 ---

@@ -4,7 +4,6 @@ date: 2024-08-25 19:45:27
 categories:
   - CS61C
 tags:
-  - Assembly
   - RISC-V
 toc: false
 mathjax: true

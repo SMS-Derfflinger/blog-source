@@ -6,7 +6,6 @@ categories:
 tags:
   - OS
   - Rust
-  - System
 toc: false
 mathjax: true
 ---

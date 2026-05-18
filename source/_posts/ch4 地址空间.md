@@ -7,8 +7,7 @@ tags:
   - OS
   - Rust
   - RISC-V
-  - System
-  - Virtual-Memory
+  - Memory
 toc: false
 mathjax: true
 ---

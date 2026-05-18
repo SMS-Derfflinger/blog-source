@@ -3,8 +3,6 @@ title: Lec14-16 Synchronous Digital Systems
 date: 2024-09-14 20:00:11
 categories:
   - CS61C
-tags:
-  - Synchronous-Digital
 toc: false
 mathjax: true
 ---

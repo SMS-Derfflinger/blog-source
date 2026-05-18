@@ -7,7 +7,6 @@ tags:
   - OS
   - Rust
   - RISC-V
-  - System
 toc: false
 mathjax: true
 ---
