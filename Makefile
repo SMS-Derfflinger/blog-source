@@ -5,6 +5,7 @@ t ?= draft
 run:
 	@hexo s -p $(PORT)
 
+# make add t="xxx"
 .PHONY: add
 add:
 	@hexo new "$(t)"

@@ -6,7 +6,7 @@ date: 2025-01-16 16:19:23
 
 * 同济大学，软件工程专业的本科生，努力成为CS糕手
 * 对system比较感兴趣，热爱计算机底层理论
-* [[Github]](https://github.com/SMS-Derfflinger) [[知乎]](https://www.zhihu.com/people/der-kaiser-42)
+* [[Github](https://github.com/SMS-Derfflinger)] [[知乎](https://www.zhihu.com/people/der-kaiser-42)]
 
 ---
 
