@@ -1,5 +1,6 @@
 PORT := 5000
 t ?= draft
+POST ?= source/_posts/变形金刚-Transformer.md
 
 # 本地运行预览
 .PHONY: run
@@ -36,3 +37,8 @@ update:
 	@hexo clean
 	@hexo generate
 	@hexo d
+
+# 导出知乎版 Markdown、PNG 图片和离线预览（不发布）
+.PHONY: zhihu
+zhihu:
+	@node tools/export-zhihu.cjs "$(POST)"

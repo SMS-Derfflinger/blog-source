@@ -465,4 +465,6 @@ Encoder × 6                    Decoder × 6
 
 （BTW，自回归推理中，新 Token 的 Q K V 每一轮都要计算，但是历史 Token 的 K V 不用重复算，这也是 KV cache 的理论来源）
 
+---
 
+代码参考：Harvard NLP《[The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/)》
