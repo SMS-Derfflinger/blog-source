@@ -11,6 +11,23 @@ mathjax: true
 
 ## Transformer
 
+### 模型宽度与序列长度
+
+`d_model` 是人为设定的每个 Token 的隐藏向量维度，也叫模型宽度。序列长度 `L` 表示 Token 的数量。一个包含 10 个 Token 的序列，在 `d_model = 512` 时，经过 Embedding 得到 `[10, 512]`；加上 Batch 维后是 `[B, 10, 512]`。
+
+原始 Transformer 的各个 Attention、FFN 子层，输入和输出都保持 `[B, L, d_model]`，使残差连接两侧能够逐元素相加。子层内部会使用其他形状：
+
+| 模块 | 张量形状变化 |
+| --- | --- |
+| Token Embedding | `[B, L]` → `[B, L, d_model]` |
+| 加位置编码 | `[B, L, d_model]` → 相同形状 |
+| 完整的多头自注意力子层 | `[B, L, d_model]` → 相同形状 |
+| FFN | `[B, L, d_model]` → `[B, L, d_ff]` → `[B, L, d_model]` |
+| 残差相加、LayerNorm | 保持 `[B, L, d_model]` |
+| 最后的词表投影 | `[B, L, d_model]` → `[B, L, vocab_size]` |
+
+原论文基础模型的 `d_model = 512`，`d_ff = 2048`，因此 FFN 的特征维度是 `512 → 2048 → 512`。源序列和目标序列分别有自己的长度；Cross-Attention 输出的位置数与目标端的 Query 数量相同。
+
 ### 注意力
 
 引导注意力分为自主性提示（主观上想要看书）和非自主性提示（红色很显眼），在注意力机制的背景下，自主性提示被称为查询（query）。
@@ -29,9 +46,9 @@ $$\boxed{f(q)=\sum_{i=1}^{n}\alpha(q,k_i)v_i}$$
 
 把高斯核代入注意力公式：
 $$\boxed{ f(x)=\sum_i \operatorname{softmax}_i \left(-\frac{(x-x_i)^2}{2}\right)y_i}$$
-当 \(x\) 与 \(x_i\) 距离较近时，注意力分数较大，当两者距离较远时，注意力分数较小，最终预测结果主要受附近训练样本的影响。
+当 $x$ 与 $x_i$ 距离较近时，注意力分数较大，当两者距离较远时，注意力分数较小，最终预测结果主要受附近训练样本的影响。
 
-带参数注意力汇聚在距离计算中引入可学习参数 \(w\)：
+带参数注意力汇聚在距离计算中引入可学习参数 $w$：
 $$\boxed{ f(x)=\sum_i \operatorname{softmax}_i \left(-\frac{w^2(x-x_i)^2}{2}\right)y_i }$$
 通过训练 w，模型能够调整对不同距离样本的关注程度。
 
@@ -39,7 +56,7 @@ Transformer 使用缩放点积注意力：
 
 $$\operatorname{Attention}(Q,K,V)= \operatorname{softmax}\left( \frac{QK^\top}{\sqrt{d_k}} + M \right)V$$
 
-- d_k是 Query 和 Key 的向量维度，除以它是因为随着向量维度增加，点积结果的数值幅度可能变大，导致 Softmax 输出过度集中，使梯度变小；缩放操作能够缓解这个问题。
+- $d_k$ 是 Query 和 Key 的向量维度，点积除以 $\sqrt{d_k}$：随着维度增加，点积结果的数值幅度可能变大，导致 Softmax 输出过度集中，使梯度变小；缩放操作能够缓解这个问题。
 - M 是可选的掩码，用来屏蔽不需要关注的地方
 - 缩放点积注意力能够使用高效矩阵乘法实现，因此非常适合 GPU 并行计算。
 - 输出是加权求和后的向量表示
@@ -83,11 +100,101 @@ $$\boxed{ \begin{aligned} PE(pos,2i)&=\sin\left(\frac{pos}{10000^{2i/d}}\right)\
 
 自注意力处理时，可以直接计算当前 token 与其他 token 的关联程度，从而获得上下文信息。不需要像 RNN 一样，让信息逐个时间步传递。
 
-自注意力处理 token 时，对于每个token，先产生三个向量query，key，value；第 k 个 token 的 query 查询其余的 token 和自己的关联程度，它的 query 和其余  token 的 key 做“**某种方式**”的计算，例如缩放点积注意力和其它的注意力的核函数的运算，缩放点积注意力是点乘再除以根号维度；之后结果再和 value 点乘，得到维度数个结果，再求和，就是第 k 个 Token 的 Attention 输出向量
+自注意力先将输入隐藏表示投影为 Q、K、V。每个位置的 Query 与各位置的 Key 做点积并缩放，经过掩码与 Softmax 得到权重，再对 Value 加权求和：
+
+$$
+a_{ij}=\operatorname{softmax}\_j\left(\frac{q_i k_j^\top}{\sqrt{d_k}}+M\_{ij}\right),\qquad
+ y_i=\sum_j a_{ij}v_j
+$$
+
+#### 三种注意力的输入来源
+
+| 注意力类型 | Q 的投影输入 | K、V 的投影输入 |
+| --- | --- | --- |
+| Encoder 自注意力 | 当前 Encoder 子层的输入 | 同一个输入 |
+| Decoder 自注意力 | 当前 Decoder 子层的输入 | 同一个输入 |
+| Cross-Attention | 当前 Decoder 层中，Masked Self-Attention 经 Add & Norm 后的表示 | Encoder 最后一层的输出 |
+
+第一层自注意力接收 Embedding 加位置编码，更高层接收前一层的隐藏表示。Cross-Attention 的 Q 来自当前层前一个子层的结果；生成过程中的时间步与网络内部的子层是两个不同的维度。
+
+#### 为什么分别投影出 Q、K、V
+
+自注意力的三个投影都以同一个隐藏表示 X 为输入：
+
+$$
+Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V
+$$
+
+它们分别学习查询特征、匹配特征和被传递的内容。
+
+直接使用 $XX^\top$ 也能得到注意力分数，它以当前表示的点积作为匹配规则。引入两个独立投影后，分数变为：
+
+$$
+QK^\top=XW_QW_K^\top X^\top
+$$
+
+这样，每个注意力头可以学习自己的匹配规则。上游网络也会学习 X，而 Q、K 投影进一步允许同一份表示在“发起查询”和“被查询”时承担不同角色。
+
+直接点积满足 $x_i x_j^\top=x_j x_i^\top$，分数矩阵对称；使用不同的 $W_Q,W_K$ 后，两个方向的分数可以不同。例如，一个代词寻找指代对象，与某个名词寻找它需要的上下文，可以使用不同的匹配关系。这里的对称性讨论针对 Softmax 前、加掩码前的分数。
+
+设注意力权重为 A，使用 $AK$ 同样能够计算输出，不过 K 会同时承担“决定匹配权重”和“提供汇聚内容”两个任务。独立的 V 让模型可以调整传递内容的表示，同时保持当前输入下的注意力权重不变。
+
+以“根据商品类别选择商品，再汇总价格”为类比：
+
+| 角色 | 对应的信息 |
+| --- | --- |
+| Q | 想找水果的查询条件 |
+| K | 每个商品用于匹配的类别特征 |
+| V | 每个商品被选中后提供的价格信息 |
+
+神经网络中的投影由训练学习，类别与价格的例子用于区分匹配特征和传递内容。
+
+V 的线性变换也可以通过矩阵结合律移到汇聚之后：
+
+$$
+AV=A(XW_V)=(AX)W_V
+$$
+
+因此，三个独立投影是一种将匹配与内容变换分开的参数化方式；实现时可根据张量尺寸和执行效率选择计算顺序。
+
+#### 因果掩码与填充掩码
+
+- **Padding Mask：** 屏蔽为对齐序列长度而添加的 PAD 对应的 Key 位置。
+- **因果掩码（Causal Mask）：** 屏蔽当前 Query 位置之后的 Key 位置，使当前位置只能读取自己和此前的输入。
+
+例如训练时将目标序列右移一位：
+
+```text
+Decoder 输入：<bos>  我    爱
+预测目标：      我    爱    你
+```
+
+输入位置“我”用于预测“爱”，可见范围如下：
+
+```text
+             Key
+           <bos> 我  爱
+Query <bos>   ✓   ×   ×
+      我      ✓   ✓   ×
+      爱      ✓   ✓   ✓
+```
+
+训练时完整目标序列已经给出，因果掩码约束每个位置只能使用生成时可获得的信息。这样可以并行计算各位置，同时保持自回归条件。Padding Mask 和因果掩码可以组合使用。
+
+#### Softmax 的归一化范围
+
+Softmax 沿指定维度，将分数转换为非负且总和为 1 的权重：
+
+$$
+p_i=\frac{e^{s_i}}{\sum_j e^{s_j}}
+$$
+
+注意力分数的形状是 `[B, h, L_q, L_k]`，Softmax 沿最后的 `L_k` 维计算。每个 Batch、每个头、每个 Query 位置，都得到一组对 Key 位置的权重，张量形状保持不变。对于至少有一个可见 Key 的行，权重之和为 1。下文代码将完全屏蔽的行单独处理为全零；Attention Dropout 在 Softmax 之后执行。
+
 
 ### 多头注意力
 
-Transformer 完全基于注意力，但代价是单头的注意力准确度下降，使用多头注意力抵消这一点
+多头注意力让同一个位置使用多组匹配规则和内容投影，分别汇聚信息，再组合各个头的结果。
 
 多头注意力将 Query、Key、Value 投影到多个不同的表示子空间，在每个子空间中独立计算注意力，最后将各个注意力头的结果组合起来。这样模型可以从不同角度学习 Token 之间的关系，不必依赖单一的注意力分布。每个 Head 都有自己的权重矩阵 w_q w_k w_v，而且输出会等比例缩小，例如 2 维的情况![](<img/ai learn/assets/Pasted image 20261122213432.png>)，所以多头注意力的总计算量与单头注意力相近，主要就是因为每个 Head 的维度按 Head 数量等比例缩小了。之后不同 Head 得到的输出 attention 直接Concat（拼接），再通过一个可学习的输出投影矩阵：$Y=\operatorname{Concat}(head_1,head_2)W_O$，得到最终的 4 维输出，$W_O$学习拼接注意力。**不过权重矩阵在实现上，一般还是使用一个大的拼接矩阵来表示**
 
@@ -97,6 +204,70 @@ Transformer 完全基于注意力，但代价是单头的注意力准确度下�
 ![](<img/ai learn/assets/Pasted image 20261115225910.png>)
 ![不同注意力头对同一位置产生不同的加权结果](<img/ai learn/assets/multi-head-attention-detail.svg>)
 ![多头注意力投影、拆分、拼接的张量维度](<img/ai learn/assets/multi-head-attention-shapes.svg>)
+
+#### Cross-Attention 的形状推导
+
+设 Batch 为 2，源序列长度为 12，目标序列长度为 5，使用 8 个头，每头 64 维，所以 `d_model = 512`。
+
+**第一步：确定输入隐藏表示。**
+
+```text
+Encoder 输出 H_src：                 [2, 12, 512]
+Decoder 中进入 Cross-Attention 的 H_tgt：[2, 5, 512]
+```
+
+**第二步：分别做线性投影。**
+
+$$
+Q=H_{\text{tgt}}W_Q,\qquad
+K=H_{\text{src}}W_K,\qquad
+V=H_{\text{src}}W_V
+$$
+
+使用合并所有头的投影矩阵时，这三个权重矩阵在本例中均为 `[512, 512]`。投影作用于最后一维，Batch 和位置数量保持不变，同一个投影矩阵用于所有位置：
+
+| 张量 | 投影前 | 投影后 |
+| --- | --- | --- |
+| Q | `[2, 5, 512]` | `[2, 5, 512]` |
+| K | `[2, 12, 512]` | `[2, 12, 512]` |
+| V | `[2, 12, 512]` | `[2, 12, 512]` |
+
+**第三步：拆成多个头，再调整维度顺序。**
+
+```text
+Q：[2, 5, 512]  → [2, 5, 8, 64]  → [2, 8, 5, 64]
+K：[2, 12, 512] → [2, 12, 8, 64] → [2, 8, 12, 64]
+V：[2, 12, 512] → [2, 12, 8, 64] → [2, 8, 12, 64]
+```
+
+先投影，再将投影结果分成 8 组。每个头的 64 个输出分量都可以由输入的全部 512 个分量计算得到。这与为每个头分别使用 `[512, 64]` 的投影矩阵等价。
+
+**第四步：计算分数与注意力权重。**
+
+K 转置最后两个维度后是 `[2, 8, 64, 12]`。每个 Batch、每个头分别计算：
+
+$$
+\underbrace{Q}\_{5\times64}\underbrace{K^\top}\_{64\times12}
+=\underbrace{QK^\top}_{5\times12}
+$$
+
+完整分数形状是 **`[2, 8, 5, 12]`**：5 个目标位置各自匹配 12 个源位置。除以 $\sqrt{64}=8$、应用源序列的 Padding Mask，再沿最后一维做 Softmax，形状仍为 `[2, 8, 5, 12]`。
+
+**第五步：汇聚 V，拼接各头并做输出投影。**
+
+$$
+\underbrace{A}\_{5\times12}\underbrace{V}\_{12\times64}
+=\underbrace{AV}_{5\times64}
+$$
+
+```text
+各头输出       [2, 8, 5, 64]
+调整维度顺序   [2, 5, 8, 64]
+拼接各头       [2, 5, 512]
+输出投影 W_O   [2, 5, 512]
+```
+
+输出的位置数由 Q 决定。5 个目标位置各自发起一次查询，12 个源位置提供被汇聚的信息，最终每个目标位置得到一个 512 维表示。
 
 ### Batch Normalization & Layer Normalization
 
@@ -121,13 +292,26 @@ Layer Normalization（层归一化，简称 LayerNorm 或 LN）对单个样本�
 
 理想中的深层网络，表现至少应该不差于浅网络，让网络的深层尽量逼近恒等映射的极端情况，使得网络在学到新东西的同时，其输出又能逼近输入，这样就能保证深网络的效果不会比浅网络更差。但是可能遇到梯度消失/爆炸问题（可以通过归一化缓解），和退化的问题（学习到的参数不理想）：在模型能够收敛的情况下，网络越深，模型的准确率越低，同时，模型的准确率先达到饱和，此后迅速下降。残差神经网络通过残差连接（![](<img/ai learn/assets/Pasted image 20261118000013.png>)），让神经网络学习输入与目标输出之间的差异，让深网络能更好地训练
 
-transformer 中，encoder 和 decoder 各 6 个模块，每个 attention 模块中，attention 层连接前反馈层（FFN），同时每一层都有残差连接和归一化，即把每一个位置的输入数据和输出数据相加，残差连接之后，再做 Layer Nomalization。
+原论文的 Encoder 和 Decoder 各堆叠 6 层。每个 Attention 或 FFN 子层外都有残差连接，先将子层输入与输出相加，再做 LayerNorm，即 Post-LN：
+
+$$
+y=\operatorname{LayerNorm}\bigl(x+\operatorname{Sublayer}(x)\bigr)
+$$
+
+训练时子层输出经过 Dropout 后参与残差相加。Encoder 每层有两组 Add & Norm，Decoder 每层有三组。
 ![](<img/ai learn/assets/Pasted image 20261118001723.png>)
 （这种是 Post-LN，缺点是在极深的网络中，由于最外层有 LayerNorm，反向传播时梯度在靠近输入层的梯度容易不稳定，训练初期需要非常小且仔细调节的学习率（Warm-up）。现代大模型主流 Pre-LN，先对输入进行 Layer Normalization，然后输入到子层计算，最后与原始输入相加。）
 
 ### 组装
 
-Encoder Layer和Decoder Layer的内部非常相似，区别是Decoder Layer有两个多头注意力层，其中第一个是Masked Multi-Head Attention，第二个是交叉注意力，Q 来自 Decoder，K V 来自 encoder 的输出，其余部分几乎完全一样。
+Encoder Layer 和 Decoder Layer 按以下顺序执行，各子层后面均接 Add & Norm：
+
+| 层类型 | 第一个子层 | 第二个子层 | 第三个子层 |
+| --- | --- | --- | --- |
+| Encoder | 多头自注意力 | FFN | — |
+| Decoder | 带因果掩码的多头自注意力 | Cross-Attention | FFN |
+
+Cross-Attention 的 Q 来自当前 Decoder 层第一个子层经 Add & Norm 后的表示，K、V 来自 Encoder 最后一层的输出。
 
 在推理的过程中，先进入 encoder 计算一次前向计算，得到 encoder 的输出，然后 decoder 类似 RNN 一样循环执行，是一种自回归网络，即这一轮的输出会作为下一轮的输入。例如使用 Transformer 将“I Love You”翻译为“我爱你”，首先“I Love You”整体会同时输入进 Encoder 得到 Encoder output，而 Decoder 的第一个输入是一个开始符："\<sos\>"，提示 Decoder 可以进行输出了。Decoder 首先输出“我”，然后将“\<sos\> 我”一起再次输入 Decoder，Decoder 输出“ 爱”，再将“\<sos\> 我 爱”输入给 Decoder，Decoder 输出“ 你”（实际上会以输出结束符作为结束），直到输出所有结果。
 

@@ -60,7 +60,9 @@ let body = mapProse(articleMarkdown, text => {
     .replace(/\\\[([\s\S]*?)\\\]/g, (_, tex) => `$$${tex}$$`);
   text = text.replace(mathPattern, (_, block, inline) => {
     // Hexo's marked renderer needs doubled escaping for LaTeX line breaks.
-    const tex = (block ?? inline).replace(/\\{4}/g, '\\\\');
+    const tex = (block ?? inline).replace(/\\{4}/g, '\\\\')
+      // 还原为避免 Markdown 斜体解析而转义的下划线。
+      .replace(/\\_/g, '_');
     return block !== undefined ? `$$\n${tex.trim()}\n$$` : `$${tex}$`;
   });
   return text.replace(/!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))\s*\)/g,
