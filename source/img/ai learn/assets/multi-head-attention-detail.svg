@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="668" viewBox="0 0 1080 668" role="img" aria-labelledby="title desc">
+<title id="title">多头注意力</title><desc id="desc">示例：两个 Token、两个 Head；权重数值仅用于说明，每个 Head 独立计算。。根据 Transformer 运算关系重新绘制。</desc>
+<metadata>Original diagram for this blog. Technical reference: https://nlp.seas.harvard.edu/annotated-transformer/</metadata>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 Z" fill="#5b6b7f"/></marker></defs>
+<rect width="1080" height="668" rx="18" fill="#ffffff"/>
+<g font-family="Droid Sans Fallback, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#243247">
+<text x="40" y="49" font-size="29" text-anchor="start" fill="#243247" font-weight="700">多头注意力</text>
+
+<g transform="translate(0,-32)">
+<path d="M40 105 H1040" stroke="#dce3eb"/>
+<rect x="280" y="130" width="520" height="66" rx="12" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="540.0" y="170.0" font-size="20" text-anchor="middle" fill="#243247" font-weight="400">输入 X：每个 Token 都保留完整的输入特征</text>
+<path d="M540,196 L540,215 L280,215 L280,235" fill="none" stroke="#5b6b7f" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="40" y="235" width="480" height="330" rx="12" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="64" y="272" font-size="23" text-anchor="start" fill="#243247" font-weight="700">HEAD 1</text>
+<text x="64" y="308" font-size="19" text-anchor="start" fill="#243247" font-weight="400">各自的 W_Q、W_K、W_V → Q、K、V</text>
+<text x="64" y="346" font-size="20" text-anchor="start" fill="#243247" font-weight="400">位置 i 的 Query 与两个 Key 匹配</text>
+<text x="64" y="380" font-size="19" text-anchor="start" fill="#5b6b7f" font-weight="400">缩放点积 → Softmax → 注意力权重</text>
+<rect x="65" y="405" width="200" height="58" rx="12" fill="#ffffff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="165.0" y="441.0" font-size="21" text-anchor="middle" fill="#243247" font-weight="400">Token 1：0.75</text>
+<rect x="290" y="405" width="200" height="58" rx="12" fill="#ffffff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="390.0" y="441.0" font-size="21" text-anchor="middle" fill="#243247" font-weight="400">Token 2：0.25</text>
+<text x="280" y="507" font-size="23" text-anchor="middle" fill="#243247" font-weight="400">z_i = 0.75 v₁ + 0.25 v₂</text>
+
+<path d="M280,565 L280,590 L540,590 L540,615" fill="none" stroke="#5b6b7f" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M540,196 L540,215 L800,215 L800,235" fill="none" stroke="#5b6b7f" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="560" y="235" width="480" height="330" rx="12" fill="#e2f4ed" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="584" y="272" font-size="23" text-anchor="start" fill="#243247" font-weight="700">HEAD 2</text>
+<text x="584" y="308" font-size="19" text-anchor="start" fill="#243247" font-weight="400">各自的 W_Q、W_K、W_V → Q、K、V</text>
+<text x="584" y="346" font-size="20" text-anchor="start" fill="#243247" font-weight="400">位置 i 的 Query 与两个 Key 匹配</text>
+<text x="584" y="380" font-size="19" text-anchor="start" fill="#5b6b7f" font-weight="400">缩放点积 → Softmax → 注意力权重</text>
+<rect x="585" y="405" width="200" height="58" rx="12" fill="#ffffff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="685.0" y="441.0" font-size="21" text-anchor="middle" fill="#243247" font-weight="400">Token 1：0.20</text>
+<rect x="810" y="405" width="200" height="58" rx="12" fill="#ffffff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="910.0" y="441.0" font-size="21" text-anchor="middle" fill="#243247" font-weight="400">Token 2：0.80</text>
+<text x="800" y="507" font-size="23" text-anchor="middle" fill="#243247" font-weight="400">z_i = 0.20 v₁ + 0.80 v₂</text>
+
+<path d="M800,565 L800,590 L540,590 L540,615" fill="none" stroke="#5b6b7f" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="200" y="615" width="680" height="55" rx="12" fill="#efe9fb" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="540.0" y="649.5" font-size="21" text-anchor="middle" fill="#243247" font-weight="400">拼接两个 Head 的 z_i，再乘 W_O → 位置 i 的输出</text>
+
+</g></g></svg>

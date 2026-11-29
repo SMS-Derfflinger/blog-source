@@ -50,7 +50,7 @@ mathjax: true
 > - 与 Trap 切换不同，它的一部分是由编译器帮忙完成的；
 > - 与 Trap 切换相同，它对应用是透明的。
 
-在任务切换中，任务上下文会被保存在任务控制块中。实际上会被保存在一个全局变量 `TASK_MANAGER` 中，位于内核的 `.data` 段中，如图![](<img/rCore/asserts/Pasted image 20250316162508.png>)
+在任务切换中，任务上下文会被保存在任务控制块中。实际上会被保存在一个全局变量 `TASK_MANAGER` 中，位于内核的 `.data` 段中，如图![](<img/rCore/assets/Pasted image 20250316162508.png>)
 
 
 具体通过一个 `__switch` 函数实现：

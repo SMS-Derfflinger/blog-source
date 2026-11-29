@@ -97,4 +97,4 @@ pub fn run_tasks() {
 
 ## 进程调度
 
-跟OSTEP中[进程调度](https://derfflinger.top/2025/04/10/CPU%E8%99%9A%E6%8B%9F%E5%8C%96/#%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6)的部分差不多，没有单独记。
+跟OSTEP中[进程调度](https://sms-derfflinger.github.io/2025/04/10/CPU%E8%99%9A%E6%8B%9F%E5%8C%96/#%E8%BF%9B%E7%A8%8B%E8%B0%83%E5%BA%A6)的部分差不多，没有单独记。

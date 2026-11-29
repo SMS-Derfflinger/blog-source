@@ -32,7 +32,7 @@ Rust的标准库中有许多堆数据结构，主要是基于智能指针实现�
 要在操作系统中实现上述的功能，需要利用 `alloc` 库定义的接口来实现基本的动态内存分配器。实现类似C语言中的 `malloc` 和 `free` 接口，然后根据 `alloc` 留好的接口提供全局动态内存分配器。
 
 ## 地址空间
-[Lec28-31 Virtual Memory, IO#Virtual Memory](http://derfflinger.top/2024/10/03/Lec28-31%20Virtual%20Memory,%20IO/#VirtualMemory), 和OSTEP的13-16章
+[Lec28-31 Virtual Memory, IO#Virtual Memory](https://sms-derfflinger.github.io/2024/10/03/Lec28-31%20Virtual%20Memory,%20IO/#Virtual-Memory), 和OSTEP的13-16章
 
 ## SV39多级页表的硬件机制
 
@@ -45,10 +45,10 @@ SV39的地址格式中，虚拟地址39位，物理地址56位；虚拟地址中
 
 在一个4kb大小的页表中，每8个字节（64位）是一个页表项，用到了54位，包括物理页号、和一些权限位。
 
-页表可以使用线性表简单实现，但是这样整段虚拟地址对应的页表都要放到内存中，会造成严重的浪费。优化可以采用按需分配，有多少已分配的虚拟页号，就维护多大的映射。可以使用多级页表，类似于一棵多叉树。SV39中采用的是三级页表，具体的查找过程如下：![](<img/rCore/asserts/Pasted image 20250329174614.png>)
+页表可以使用线性表简单实现，但是这样整段虚拟地址对应的页表都要放到内存中，会造成严重的浪费。优化可以采用按需分配，有多少已分配的虚拟页号，就维护多大的映射。可以使用多级页表，类似于一棵多叉树。SV39中采用的是三级页表，具体的查找过程如下：![](<img/rCore/assets/Pasted image 20250329174614.png>)
 PPN用于查找物理页，可能是下一级页表或最终的物理页号；VPN分为3部分，每部分长9位，用于在一个页内查找页表项。最后的PPN和虚拟地址中的偏移段拼在一起就是最终的56位物理地址。
 
-TLB，即地址转换过程中的缓存[Lec28-31 Virtual Memory, IO#Translation Lookaside Buffers](http://localhost:4000/2024/10/03/Lec28-31%20Virtual%20Memory,%20IO/#TranslationLookasideBuffers)，在更换根页表后要使用 `sfence.vma` 指令刷新。
+TLB，即地址转换过程中的缓存[Lec28-31 Virtual Memory, IO#Translation Lookaside Buffers](https://sms-derfflinger.github.io/2024/10/03/Lec28-31%20Virtual%20Memory,%20IO/#Translation-Lookaside-Buffers)，在更换根页表后要使用 `sfence.vma` 指令刷新。
 
 ## 管理SV39多级页表
 

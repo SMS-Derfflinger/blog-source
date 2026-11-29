@@ -54,7 +54,7 @@ Rust 有一个对 Rust 语言标准库–std 裁剪过后的 Rust 语言核心�
 
 ## 内核第一条指令（基础篇）
 
-（在CS61C里看到过差不多的：[Lec28-31 Virtual Memory, IO#Operating Systems Basic](https://derfflinger.top/2024/10/03/Lec28-31%20Virtual%20Memory,%20IO/#OperatingSystemsBasic)）
+（在CS61C里看到过差不多的：[Lec28-31 Virtual Memory, IO#Operating Systems Basic](https://sms-derfflinger.github.io/2024/10/03/Lec28-31%20Virtual%20Memory,%20IO/#Operating-Systems-Basic)）
 
 ### Qemu 启动流程
 
@@ -76,10 +76,10 @@ Rust 有一个对 Rust 语言标准库–std 裁剪过后的 Rust 语言核心�
 
 ### 程序内存布局与编译流程
 
-（CS61C中看到过差不多的：[Lec11-13 Instruction Formats#compiler](https://derfflinger.top/2024/08/30/Lec11-13%20Instruction%20Formats/#compiler)）
+（CS61C中看到过差不多的：[Lec11-13 Instruction Formats#compiler](https://sms-derfflinger.github.io/2024/08/30/Lec11-13%20Instruction%20Formats/#compiler)）
 
 汇编器输出的每个目标文件都有一个独立的程序内存布局，它描述了目标文件内各段所在的位置。而链接器所做的事情是将所有输入的目标文件整合成一个整体的内存布局。在此期间链接器主要完成两件事情：
-* 第一件事情是将来自不同目标文件的段在目标内存布局中重新排布。![](<img/rCore/asserts/Pasted image 20250126181006.png>)
+* 第一件事情是将来自不同目标文件的段在目标内存布局中重新排布。![](<img/rCore/assets/Pasted image 20250126181006.png>)
 * 第二件事情是将符号替换为具体地址。
 
 ## 内核第一条指令（实践篇）
@@ -108,7 +108,7 @@ qemu-system-riscv64 \
 
 ## 为内核支持函数调用
 
-（函数调用与栈的部分在CS61C里也看到过差不多的：[Lec7-10 RISC-V#Function Calls](https://derfflinger.top/2024/08/25/Lec7-10%20RISC-V/#FunctionCalls)）
+（函数调用与栈的部分在CS61C里也看到过差不多的：[Lec7-10 RISC-V#Function Calls](https://sms-derfflinger.github.io/2024/08/25/Lec7-10%20RISC-V/#Function-Calls)）
 
 栈通常是通过指定**内存**中的一块特定区域来实现的，由操作系统来管理。
 

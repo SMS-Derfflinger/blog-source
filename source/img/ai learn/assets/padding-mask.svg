@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="575" viewBox="0 0 1080 575" role="img" aria-labelledby="title desc">
+<title id="title">Padding Mask</title><desc id="desc">示例：三条序列补齐到 T = 6；蓝色为有效 Token，灰色为 PAD。。根据 Transformer 运算关系重新绘制。</desc>
+<metadata>Original diagram for this blog. Technical reference: https://nlp.seas.harvard.edu/annotated-transformer/</metadata>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 Z" fill="#5b6b7f"/></marker></defs>
+<rect width="1080" height="575" rx="18" fill="#ffffff"/>
+<g font-family="Droid Sans Fallback, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#243247">
+<text x="40" y="49" font-size="29" text-anchor="start" fill="#243247" font-weight="700">Padding Mask</text>
+
+<g transform="translate(0,-32)">
+<path d="M40 105 H1040" stroke="#dce3eb"/>
+<text x="40" y="150" font-size="23" text-anchor="start" fill="#243247" font-weight="700">1  将序列补齐到相同长度</text>
+<rect x="150" y="180" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="201.0" y="210.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">机</text>
+<rect x="255" y="180" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="306.0" y="210.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">器</text>
+<rect x="360" y="180" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="411.0" y="210.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">学</text>
+<rect x="465" y="180" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="516.0" y="210.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">习</text>
+<rect x="570" y="180" width="102" height="45" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="621.0" y="210.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">PAD</text>
+<rect x="675" y="180" width="102" height="45" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="726.0" y="210.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">PAD</text>
+<rect x="150" y="228" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="201.0" y="258.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">人</text>
+<rect x="255" y="228" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="306.0" y="258.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">工</text>
+<rect x="360" y="228" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="411.0" y="258.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">神</text>
+<rect x="465" y="228" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="516.0" y="258.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">经</text>
+<rect x="570" y="228" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="621.0" y="258.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">网</text>
+<rect x="675" y="228" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="726.0" y="258.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">络</text>
+<rect x="150" y="276" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="201.0" y="306.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">训</text>
+<rect x="255" y="276" width="102" height="45" rx="4" fill="#e6efff" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="306.0" y="306.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">练</text>
+<rect x="360" y="276" width="102" height="45" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="411.0" y="306.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">PAD</text>
+<rect x="465" y="276" width="102" height="45" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="516.0" y="306.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">PAD</text>
+<rect x="570" y="276" width="102" height="45" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="621.0" y="306.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">PAD</text>
+<rect x="675" y="276" width="102" height="45" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="726.0" y="306.0" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">PAD</text>
+<text x="125" y="212" font-size="19" text-anchor="end" fill="#5b6b7f" font-weight="400">序列 1</text>
+<text x="125" y="260" font-size="19" text-anchor="end" fill="#5b6b7f" font-weight="400">序列 2</text>
+<text x="125" y="308" font-size="19" text-anchor="end" fill="#5b6b7f" font-weight="400">序列 3</text>
+<text x="825" y="211" font-size="21" text-anchor="start" fill="#243247" font-weight="400">[1 1 1 1 0 0]</text>
+<text x="825" y="259" font-size="21" text-anchor="start" fill="#243247" font-weight="400">[1 1 1 1 1 1]</text>
+<text x="825" y="307" font-size="21" text-anchor="start" fill="#243247" font-weight="400">[1 1 0 0 0 0]</text>
+
+<text x="40" y="392" font-size="23" text-anchor="start" fill="#243247" font-weight="700">2  对序列 1 的任意有效 Query，屏蔽 PAD 对应的 Key</text>
+<rect x="150" y="420" width="102" height="48" rx="4" fill="#fff1d6" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="201.0" y="451.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">s₁</text>
+<rect x="255" y="420" width="102" height="48" rx="4" fill="#fff1d6" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="306.0" y="451.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">s₂</text>
+<rect x="360" y="420" width="102" height="48" rx="4" fill="#fff1d6" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="411.0" y="451.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">s₃</text>
+<rect x="465" y="420" width="102" height="48" rx="4" fill="#fff1d6" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="516.0" y="451.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">s₄</text>
+<rect x="570" y="420" width="102" height="48" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="621.0" y="451.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">−∞</text>
+<rect x="675" y="420" width="102" height="48" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="726.0" y="451.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">−∞</text>
+<text x="125" y="453" font-size="20" text-anchor="end" fill="#5b6b7f" font-weight="400">分数</text>
+<path d="M465,478 L465,510" fill="none" stroke="#5b6b7f" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="800" y="501" font-size="19" text-anchor="start" fill="#5b6b7f" font-weight="400">Softmax（沿 Key 维）</text>
+<rect x="150" y="525" width="102" height="48" rx="4" fill="#e2f4ed" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="201.0" y="556.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">0.1</text>
+<rect x="255" y="525" width="102" height="48" rx="4" fill="#e2f4ed" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="306.0" y="556.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">0.2</text>
+<rect x="360" y="525" width="102" height="48" rx="4" fill="#e2f4ed" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="411.0" y="556.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">0.3</text>
+<rect x="465" y="525" width="102" height="48" rx="4" fill="#e2f4ed" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="516.0" y="556.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">0.4</text>
+<rect x="570" y="525" width="102" height="48" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="621.0" y="556.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">0</text>
+<rect x="675" y="525" width="102" height="48" rx="4" fill="#edf0f4" stroke="#ced8e3" stroke-width="1.5"/>
+<text x="726.0" y="556.5" font-size="18" text-anchor="middle" fill="#243247" font-weight="400">0</text>
+<text x="125" y="558" font-size="20" text-anchor="end" fill="#5b6b7f" font-weight="400">示例权重</text>
+
+
+</g></g></svg>
