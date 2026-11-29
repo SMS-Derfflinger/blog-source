@@ -31,12 +31,17 @@ cp: commit push
 clean:
 	@hexo clean
 
-# 更新新增的 blog 到网站上
+# 日常发布：保留缓存，构建成功后部署
 .PHONY: update
 update:
-	@hexo clean
-	@hexo generate
-	@hexo d
+	@npm run build -- --bail
+	@npm run deploy
+
+# 全量重建后发布：升级主题、修改渲染配置或排查缓存问题时使用
+.PHONY: update-full
+update-full:
+	@npm run clean
+	@$(MAKE) update
 
 # 导出知乎版 Markdown、PNG 图片和离线预览（不发布）
 .PHONY: zhihu
