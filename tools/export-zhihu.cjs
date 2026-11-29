@@ -38,16 +38,30 @@ function mapProse(markdown, transform) {
 const mathPattern = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
 const images = new Map();
 let svgCount = 0;
-let body = mapProse(source.slice(front[0].length), text => {
+let articleMarkdown = source.slice(front[0].length);
+// Zhihu has two native heading levels (h2/h3). A single outer h2 title
+// consumes one unnecessarily: omit it and promote its children.
+const headingLevels = [];
+mapProse(articleMarkdown, text => {
+  for (const match of text.matchAll(/^(#{1,6})[ \t]+.+$/gm)) headingLevels.push(match[1].length);
+  return text;
+});
+const flattenOuterTitle = /^\s*##[ \t]+[^\n]+/.test(articleMarkdown) &&
+  headingLevels.filter(level => level === 2).length === 1 &&
+  headingLevels.every(level => level >= 2 && level <= 4);
+if (flattenOuterTitle) {
+  articleMarkdown = mapProse(articleMarkdown, text => text.replace(
+    /^(#{2,4})[ \t]+([^\n]+)$/gm,
+    (_, hashes, label) => hashes.length === 2 ? '' : `${hashes.slice(1)} ${label}`
+  ));
+}
+let body = mapProse(articleMarkdown, text => {
   text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_, tex) => `$${tex}$`)
     .replace(/\\\[([\s\S]*?)\\\]/g, (_, tex) => `$$${tex}$$`);
   text = text.replace(mathPattern, (_, block, inline) => {
     // Hexo's marked renderer needs doubled escaping for LaTeX line breaks.
     const tex = (block ?? inline).replace(/\\{4}/g, '\\\\');
     return block !== undefined ? `$$\n${tex.trim()}\n$$` : `$${tex}$`;
-  });
-  text = text.replace(/(?<!!)\[([^\]]+)\]\(#([^)]*)\)/g, (_, label, anchor) => {
-    return `见前文“${label}”部分`;
   });
   return text.replace(/!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))\s*\)/g,
     (_, alt, bracketed, plain) => {
@@ -72,13 +86,22 @@ let body = mapProse(source.slice(front[0].length), text => {
         }
         images.set(original, { name, destination });
       }
-      return `![${alt}](images/${images.get(original).name})`;
+      return `![](images/${images.get(original).name})`;
     });
 }).trim() + '\n';
 
 const markdownName = `${stem}-知乎版.md`;
 fs.writeFileSync(path.join(out, markdownName), body);
 fs.writeFileSync(path.join(out, 'title.txt'), title + '\n');
+
+// Use the same caption-free Markdown for the upload copy.
+const uploadDir = path.join(out, '自动传图版');
+fs.mkdirSync(path.join(uploadDir, 'images'), { recursive: true });
+const uploadName = `${stem}.md`;
+fs.writeFileSync(path.join(uploadDir, uploadName), body);
+for (const { name, destination } of images.values()) {
+  fs.copyFileSync(destination, path.join(uploadDir, 'images', name));
+}
 
 // Protect TeX from Markdown parsing, then render equations locally for preview.
 const formulas = [];
@@ -129,13 +152,23 @@ fs.writeFileSync(path.join(out, '使用说明.txt'), `文章标题：${title}
 
 1. 先打开 preview.html 查看导出效果；此预览可离线查看。
 2. 打开 https://zhuanlan.zhihu.com/write，标题填写 title.txt 的内容。
-3. 尝试导入 ${markdownName}，或将其内容粘贴到正文并确认 Markdown 转换。
-4. images 目录包含本文的 ${images.size} 张图片，按文中顺序编号；本地图片需上传到知乎。
-   如使用支持自动传图的导入扩展，选择 Markdown 时一并选择 images 下的全部图片。
-5. 检查公式、代码块、表格和图片，再自行发布。此导出不会上传或发布内容。
+3. 不要直接复制带 images/... 本地路径的 Markdown 并期待图片自动上传。
+   preview.html 的内嵌图片也仅供本地预览，不保证粘贴到知乎后能够上传。
+4. 当前使用 MD Export（marsggbo.md2wechat）：
+   文档：https://marketplace.visualstudio.com/items?itemName=marsggbo.md2wechat
+   打开“自动传图版”文件夹，再打开里面的 ${uploadName}。
+   Ctrl+Shift+P 执行“markdown2anything: 预览微信公众号效果”。
+   在预览工具栏选择“知乎 → 自动发布（旧版浏览器兼容）”，登录后选择“保存草稿”。
+   按要求不导出图片说明（图片 alt 留空），不会生成图注或说明段落。
+   页内链接保留原 Markdown 锚点；知乎是否支持页内跳转需在草稿中确认。
+   ${flattenOuterTitle ? '移除最外层标题，正文直接从第一个小节开始；内部章节提升一级，使章节和小节分别对应知乎的两级标题。' : '标题保持源文档层级。'}
+   本机 5.0.4 已修补知乎私有图片域名识别、图注结构及空段落处理；更新插件可能覆盖修补。
+5. 在知乎草稿中检查图片顺序、说明、公式和代码，再自行发布。
+   不用扩展时，可在原图片所在位置插入对应编号图片。
+   此本地导出命令不会上传或发布内容。
 
 导出处理：去除 Hexo front matter；${svgCount} 张 SVG 转为 2 倍尺寸 PNG；
-还原 Hexo 公式换行转义；统一公式分隔符；页内链接转换为“见前文”文字。
+还原 Hexo 公式换行转义；统一公式分隔符；保留页内链接；移除导出版图片说明。
 博客源文章和原图保持不变。正文与代码未润色。
 
 重新导出：在 blog-source 中运行 make zhihu。
@@ -146,7 +179,9 @@ fs.writeFileSync(path.join(out, '使用说明.txt'), `文章标题：${title}
 // Package only this export's current assets, not stale files from earlier runs.
 const zip = path.join(root, 'exports', 'zhihu', `${stem}-知乎版.zip`);
 const members = [markdownName, 'title.txt', 'preview.html', '使用说明.txt',
-  ...Array.from(images.values(), ({ name }) => `images/${name}`)];
+  `自动传图版/${uploadName}`,
+  ...Array.from(images.values(), ({ name }) => `images/${name}`),
+  ...Array.from(images.values(), ({ name }) => `自动传图版/images/${name}`)];
 execFileSync('python3', ['-c',
   'import sys,zipfile,pathlib; base=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED); [z.write(base/n,base.name+"/"+n) for n in sys.argv[3:]]; z.close()',
   out, zip, ...members], { stdio: 'inherit' });
